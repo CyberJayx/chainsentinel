@@ -1,0 +1,14 @@
+{
+  "name": "chainsentinel",
+  "version": "0.1.0",
+  "description": "Explainable blockchain financial-crime analytics on synthetic sample data: mixer exposure, peel chains, fan patterns, structuring. Fully offline.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Cyberjay",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "demo": "node examples/demo.mjs"
+  }
+}

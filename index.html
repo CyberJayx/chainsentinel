@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainSentinel — Blockchain Financial-Crime Analytics (Sample Data)</title>
+<meta name="description" content="ChainSentinel: defensive blockchain financial-crime analytics by Cyberjay, part of the Aegis Finance Suite. Synthetic sample data only.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip-link" href="#screening">Skip to address screening</a>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">CS</div>
+    <div>
+      <p class="suite">Aegis Finance Suite</p>
+      <h1>ChainSentinel</h1>
+      <p class="tagline">Blockchain financial-crime analytics &middot; by Cyberjay</p>
+    </div>
+  </div>
+  <p class="sample-badge">SAMPLE / synthetic data only &mdash; no live chain connection</p>
+</header>
+
+<main>
+  <section class="panel disclaimer" aria-label="Data disclaimer">
+    <strong>Defensive analytics demo.</strong>
+    Every address, label and amount preloaded here is invented sample data.
+    Labels such as <em>mixer</em>, <em>darknet-market-style</em> and
+    <em>sanctioned-style</em> are illustrative SAMPLE labels, not real-world
+    attributions. A risk score is a heuristic lead for human review &mdash;
+    never proof of wrongdoing.
+  </section>
+
+  <section class="panel" id="screening" aria-labelledby="screening-heading">
+    <h2 id="screening-heading">Address screening</h2>
+    <form id="screen-form" class="screen-form">
+      <div class="field grow">
+        <label for="address-input">Address to screen</label>
+        <input id="address-input" name="address" type="text" list="sample-addresses"
+               autocomplete="off" spellcheck="false"
+               value="cs_wallet_risky_01"
+               aria-describedby="address-hint">
+        <datalist id="sample-addresses"></datalist>
+        <p class="hint" id="address-hint">Pick a sample address or paste any address from the loaded dataset.</p>
+      </div>
+      <div class="field">
+        <label for="depth-select">Graph depth (hops)</label>
+        <select id="depth-select" name="depth">
+          <option value="1">1 hop</option>
+          <option value="2" selected>2 hops</option>
+          <option value="3">3 hops</option>
+        </select>
+      </div>
+      <button type="submit" class="btn primary">Screen address</button>
+      <button type="button" class="btn" id="export-btn">Export report JSON</button>
+    </form>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="dataset-summary" id="dataset-summary"></p>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="risk-heading">
+      <h2 id="risk-heading">Risk score</h2>
+      <div class="gauge-wrap">
+        <svg id="gauge" viewBox="0 0 200 120" role="img" aria-labelledby="gauge-title gauge-desc">
+          <title id="gauge-title">Risk gauge</title>
+          <desc id="gauge-desc">Gauge showing the screened address risk score out of 100.</desc>
+          <path id="gauge-track" d="M 20 105 A 85 85 0 0 1 180 105" fill="none" stroke-width="16" stroke-linecap="round"></path>
+          <path id="gauge-fill" d="M 20 105 A 85 85 0 0 1 180 105" fill="none" stroke-width="16" stroke-linecap="round"></path>
+          <text id="gauge-score" x="100" y="88" text-anchor="middle">–</text>
+          <text id="gauge-band" x="100" y="108" text-anchor="middle">not screened</text>
+        </svg>
+      </div>
+      <p class="screened-address" id="screened-address"></p>
+      <dl class="metrics" id="metrics"></dl>
+    </section>
+
+    <section class="panel" aria-labelledby="factors-heading">
+      <h2 id="factors-heading">Factor breakdown</h2>
+      <p class="hint">Every point is explained. Caps stop any single heuristic from dominating the score.</p>
+      <ul class="factors" id="factors"></ul>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="graph-heading">
+    <h2 id="graph-heading">Transaction graph</h2>
+    <p class="hint">
+      Centre node is the screened address; rings are hop distance.
+      Click (or Tab to and press Enter on) any node to re-centre the
+      investigation on it. Node colour = that address&rsquo;s own risk band.
+    </p>
+    <div class="graph-wrap">
+      <svg id="graph" viewBox="0 0 900 560" role="group" aria-label="Transaction graph. Nodes are focusable buttons that re-centre the graph."></svg>
+    </div>
+    <ul class="legend" aria-label="Graph legend">
+      <li><span class="swatch band-low"></span>Low</li>
+      <li><span class="swatch band-medium"></span>Medium</li>
+      <li><span class="swatch band-high"></span>High</li>
+      <li><span class="swatch band-critical"></span>Critical</li>
+      <li><span class="swatch labelled"></span>Sample-labelled address (ring)</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="trace-heading">
+    <h2 id="trace-heading">Stablecoin flow trace</h2>
+    <p class="hint">
+      Value followed forward from the screened address, hop by hop, with
+      amount and fee at each step (sample asset <code>USDC-sample</code>).
+      Longest trails first.
+    </p>
+    <div id="trace" class="trace"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="import-heading">
+    <h2 id="import-heading">Import a transaction set (JSON)</h2>
+    <p class="hint">
+      Replace the sample dataset with your own export in the documented
+      format: <code>{ "transactions": [{ "from", "to", "amount", "asset",
+      "fee", "timestamp" }], "labels": [{ "address", "label" }] }</code>.
+      Data stays in your browser; nothing is uploaded.
+    </p>
+    <div class="import-row">
+      <div class="field">
+        <label for="import-file">JSON file</label>
+        <input id="import-file" type="file" accept=".json,application/json">
+      </div>
+      <button type="button" class="btn" id="reset-btn">Restore sample data</button>
+    </div>
+    <div class="field">
+      <label for="import-text">…or paste JSON</label>
+      <textarea id="import-text" rows="6" spellcheck="false"
+        placeholder='{"transactions":[{"from":"a","to":"b","amount":100,"asset":"USDC-sample","fee":0.5,"timestamp":"2026-01-01T00:00:00Z"}],"labels":[]}'></textarea>
+    </div>
+    <button type="button" class="btn primary" id="import-btn">Import pasted JSON</button>
+    <p class="status" id="import-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="how-heading">
+    <h2 id="how-heading">How ChainSentinel fits the Aegis Finance Suite</h2>
+    <p>
+      <strong>Shield</strong> checks a Stellar wallet <em>before</em> you sign.
+      <strong>ChainSentinel</strong> screens addresses and traces value
+      <em>after</em> funds move &mdash; mixer exposure, peel chains, fan-out
+      patterns, dormant-then-active wallets and high-risk counterparty
+      proximity, each with inspectable evidence. Same defensive posture:
+      explainable heuristics, no black box, human decides.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>ChainSentinel &middot; Aegis Finance Suite &middot; Cyberjay.
+     Zero-dependency static demo on synthetic sample data. See README.md for
+     the heuristic catalogue, limitations and the live explorer/API
+     integration path.</p>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
